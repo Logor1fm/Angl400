@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English A2 — 400 Сұрақтық Интерактивті Тест Платформасы</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+
+    main { max-width: 1100px; width: 100%; margin: 24px auto; padding: 0 20px; flex: 1; }
+
+    /* Dashboard Grid (8 Blocks x 50 Questions) */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .stat-card span { color: var(--text-muted); font-size: 0.85rem; }
+    .stat-card h2 { font-size: 1.8rem; margin-top: 6px; }
+
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .block-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .block-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .block-range { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px; }
+    .progress-wrap { background: #0f172a; height: 8px; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { background: var(--success); height: 100%; width: 0%; transition: width 0.4s; }
+    .block-footer { display: flex; justify-content: space-between; align-items: center; }
+
+    /* Quiz View */
+    .hidden { display: none !important; }
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .timer-badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .q-dot.active { border-color: var(--primary); color: white; }
+    .q-dot.correct { background: rgba(16, 185, 129, 0.25); color: #34d399; }
+    .q-dot.wrong { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .q-dot.answered { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .q-meta { color: var(--primary); font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+    .q-text { font-size: 1.3rem; font-weight: 600; line-height: 1.5; margin-bottom: 24px; }
+
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      text-align: left;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #1e293b; }
+    .option-btn.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.15); }
+    .option-btn.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .quiz-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* Modal for Bulk Import */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 700px; width: 100%; padding: 24px;
+    }
+    textarea {
+      width: 100%; height: 240px; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin: 14px 0; font-family: monospace; font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">A2</div>
+    <div>
+      <h1>English A2 — МедК261уск (2026–2027)</h1>
+      <p>400 сұрақтық интерактивті дайындық платформасы (8 бөлім × 50 сұрақ)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <select id="modeSelect" style="background:#0f172a;color:white;border:1px solid #334155;padding:9px 12px;border-radius:10px;">
+      <option value="practice">Оқу режимі (бірден тексеру)</option>
+      <option value="exam">Емтихан режимі (таймермен)</option>
+    </select>
+    <button class="btn-outline" onclick="openImportModal()">+ Сұрақтар базасын жүктеу</button>
+    <button class="btn-outline" onclick="resetAllProgress()">Тазалау</button>
+  </div>
+</header>
+
+<main>
+  <!-- DASHBOARD VIEW -->
+  <section id="dashboardView">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span>Жалпы сұрақтар қоры</span>
+        <h2 id="totalQuestionsStat">400</h2>
+      </div>
+      <div class="stat-card">
+        <span>Дұрыс жауаптар</span>
+        <h2 id="totalCorrectStat" style="color: var(--success);">0</h2>
+      </div>
+      <div class="stat-card">
+        <span>Орташа үлгерім</span>
+        <h2 id="totalPercentStat">0%</h2>
+      </div>
+      <div class="stat-card">
+        <span>Қатемен жұмыс</span>
+        <div style="margin-top:8px;">
+          <button class="btn-danger" id="retryWrongBtn" onclick="startWrongQuestionsQuiz()" disabled>Қателерді тапсыру (0)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="blocks-grid" id="blocksGrid"></div>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section id="quizView" class="hidden">
+    <div class="quiz-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn-outline" onclick="backToDashboard()">← Бөлімдерге оралу</button>
+        <strong id="quizBlockTitle">1-бөлім (1–50 сұрақтар)</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span id="quizScoreLive" style="font-weight:600;color:var(--success);">Ұпай: 0 / 50</span>
+        <span class="timer-badge" id="timerDisplay">00:00</span>
+        <button class="btn-success" onclick="finishQuiz()">Тестті аяқтау</button>
+      </div>
+    </div>
+
+    <div class="question-nav" id="questionNav"></div>
+
+    <div class="question-card">
+      <div class="q-meta" id="qCounter">Сұрақ 1 / 50</div>
+      <div class="q-text" id="qText">Сұрақ мәтіні...</div>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+
+    <div class="quiz-controls">
+      <button class="btn-outline" onclick="prevQuestion()">← Алдыңғы</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-outline" onclick="shuffleCurrentBlock()">Варианттарды араластыру</button>
+        <button class="btn-primary" onclick="nextQuestion()">Келесі сұрақ →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- IMPORT MODAL -->
+<div id="importModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Сұрақтарды автоматты жүктеу (Парсер)</h3>
+    <p style="color:var(--text-muted);font-size:0.88rem;margin-top:6px;">
+      Word (.doc) файлыңыздағы барлық мәтінді (<code>&lt;question&gt;</code> және <code>&lt;variant&gt;</code> тегтерімен бірге) көшіріп, төменге қойыңыз. Жүйе 400 сұрақты автоматты түрде 50 сұрақтан 8 бөлімге бөледі (әр сұрақтың бірінші <code>&lt;variant&gt;</code> нұсқасы дұрыс жауап ретінде танылады).
+    </p>
+    <textarea id="rawInputText" placeholder="<question> _______ quiet, children!&#10;<variant> Be&#10;<variant> You&#10;<variant> Are&#10;<variant> Do&#10;<variant> They"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn-outline" onclick="closeImportModal()">Жабу</button>
+      <button class="btn-primary" onclick="parseAndSaveQuestions()">Жүктеу және 8 бөлімге бөлу</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Құжаттағы бастапқы сұрақтар үлгісі (Қалған 400 сұрақты "+ Сұрақтар базасын жүктеу" арқылы 1 батырмамен қосуға болады)
+  const SAMPLE_RAW_DATA = `
+<question> _______ quiet, children!
+<variant> Be
+<variant> You
+<variant> Are
+<variant> Do
+<variant> They
+<question> _________ turn the radio on.
+<variant> Let’s
+<variant> Let
+<variant> Let us to
+<variant> Not
+<variant> Do
+<question> _________ to me.
+<variant> Listen
+<variant> You are listen
+<variant> Listen you
+<variant> Listen me
+<variant> me listen
+<question> Choose the correct variant
+<variant> This is our new car.
+<variant> This is our car new
+<variant> Our new car this is
+<variant> Is our car this new
+<variant> This our car new is
+<question> We ____________ (not have) a car.
+<variant> don’t
+<variant> doesn’t
+<variant> aren’t
+<variant> isn’t
+<variant> am not
+<question> The restaurant ____________ (close) at 10 p.m.
+<variant> closes
+<variant> isn’t close
+<variant> don’t
+<variant> aren’t
+<variant> are closed
+<question> How much … this sweater cost?
+<variant> does
+<variant> is
+<variant> do
+<variant> are
+<variant> am
+<question> What _____ the children wear at your school?
+<variant> do
+<variant> isn’t
+<variant> doesn’t
+<variant> does
+<variant> are
+<question> _______’s your favourite football player?
+<variant> Who
+<variant> When
+<variant> What
+<variant> Why
+<variant> Where
+<question> _______ do you have lunch? - In my office.
+<variant> Where
+<variant> When
+<variant> What
+<variant> Which
+<variant> Why
+<question> _______ do you like this shop? - It’s a nice place with a friendly stuff!
+<variant> Why
+<variant> Where
+<variant> Which
+<variant> What
+<variant> Who
+<question> _______kind of music do you prefer, classical or pop?
+<variant> What
+<variant> How
+<variant> Why
+<variant> When
+<variant> Where
+<question> _______ languages do you speak?
+<variant> What
+<variant> How
+<variant> Why
+<variant> When
+<variant> Where
+<question> My grandmother’s son is my ____.
+<variant> father
+<variant> nephew
+<variant> brother
+<variant> cousin
+<variant> aunt
+<question> My mother’s son is my ____.
+<variant> brother
+<variant> nephew
+<variant> uncle
+<variant> father
+<variant> cousin
+<question> My sister got married last year. Her _____ is a lawyer.
+<variant> husband
+<variant> son
+<variant> boyfriend
+<variant> uncle
+<variant> men
+<question> My father’s brother is my ____.
+<variant> uncle
+<variant> cousin
+<variant> aunt
+<variant> brother
+<variant> brother-in-law
+<question> My mother’s sister is my ____.
+<variant> aunt
+<variant> uncle
+<variant> cousin
+<variant> niece
+<variant> sister
+<question> My son and daughter are my ____.
+<variant> children
+<variant> childs
+<variant> cousins
+<variant> pupils
+<variant> niece
+<question> My grandfather and grandmother are my ____.
+<variant> grandparents
+<variant> grandchildren
+<variant> grandfathers
+<variant> great-grandparents
+<variant> grannies
+`;
+
+  let allQuestions = [];
+  let userProgress = JSON.parse(localStorage.getItem('a2_test_progress') || '{}');
+  let currentBlockQuestions = [];
+  let currentBlockIndex = 0;
+  let currentQIndex = 0;
+  let blockAnswers = {};
+  let timerInterval = null;
+  let secondsElapsed = 0;
+
+  function parseRawText(raw) {
+    const blocks = raw.split('<question>').map(s => s.trim()).filter(Boolean);
+    const parsed = [];
+    blocks.forEach((b, idx) => {
+      const parts = b.split('<variant>').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const qText = parts[0];
+        const correct = parts[1];
+        const options = parts.slice(1);
+        parsed.push({
+          id: idx + 1,
+          question: qText,
+          correct: correct,
+          options: shuffleArray([...options])
+        });
+      }
+    });
+    return parsed;
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function initData() {
+    const saved = localStorage.getItem('a2_questions_db');
+    if (saved) {
+      allQuestions = JSON.parse(saved);
+    } else {
+      const base = parseRawText(SAMPLE_RAW_DATA);
+      // 400 сұраққа дейін құрылымды толтыру (пайдаланушы толық базаны жүктегенше)
+      allQuestions = [];
+      for (let i = 0; i < 400; i++) {
+        const item = base[i % base.length];
+        allQuestions.push({
+          id: i + 1,
+          question: item.question,
+          correct: item.correct,
+          options: shuffleArray([...item.options])
+        });
+      }
+    }
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    const grid = document.getElementById('blocksGrid');
+    grid.innerHTML = '';
+
+    const totalQ = allQuestions.length;
+    const chunkSize = 50;
+    const numBlocks = Math.ceil(totalQ / chunkSize);
+
+    let totalCorrect = 0;
+    let wrongIds = [];
+
+    Object.entries(userProgress).forEach(([qId, res]) => {
+      if (res.isCorrect) totalCorrect++;
+      else wrongIds.push(Number(qId));
+    });
+
+    document.getElementById('totalQuestionsStat').textContent = totalQ;
+    document.getElementById('totalCorrectStat').textContent = totalCorrect;
+    document.getElementById('totalPercentStat').textContent = totalQ ? Math.round((totalCorrect / totalQ) * 100) + '%' : '0%';
+
+    const retryBtn = document.getElementById('retryWrongBtn');
+    retryBtn.textContent = `Қателерді тапсыру (${wrongIds.length})`;
+    retryBtn.disabled = wrongIds.length === 0;
+
+    for (let b = 0; b < numBlocks; b++) {
+      const start = b * chunkSize;
+      const end = Math.min(start + chunkSize, totalQ);
+      const slice = allQuestions.slice(start, end);
+
+      let blockCorrect = 0;
+      slice.forEach(q => {
+        if (userProgress[q.id]?.isCorrect) blockCorrect++;
+      });
+
+      const pct = Math.round((blockCorrect / slice.length) * 100);
+
+      const card = document.createElement('div');
+      card.className = 'block-card';
+      card.innerHTML = `
+        <div>
+          <div class="block-title">${b + 1}-бөлім</div>
+          <div class="block-range">${start + 1} – ${end} сұрақтар (${slice.length} сұрақ)</div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="block-footer">
+          <span style="font-size:0.85rem;color:var(--text-muted);">${blockCorrect}/${slice.length} (${pct}%)</span>
+          <button class="btn-primary" onclick="startBlock(${b})">Бастау</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+  }
+
+  function startBlock(blockIdx) {
+    currentBlockIndex = blockIdx;
+    const start = blockIdx * 50;
+    const end = Math.min(start + 50, allQuestions.length);
+    currentBlockQuestions = allQuestions.slice(start, end);
+    document.getElementById('quizBlockTitle').textContent = `${blockIdx + 1}-бөлім (${start + 1}–${end} сұрақтар)`;
+    launchQuizSession();
+  }
+
+  function startWrongQuestionsQuiz() {
+    const wrongIds = Object.entries(userProgress)
+      .filter(([_, v]) => !v.isCorrect)
+      .map(([k]) => Number(k));
+    currentBlockQuestions = allQuestions.filter(q => wrongIds.includes(q.id));
+    document.getElementById('quizBlockTitle').textContent = `Қатемен жұмыс (${currentBlockQuestions.length} сұрақ)`;
+    launchQuizSession();
+  }
+
+  function launchQuizSession() {
+    currentQIndex = 0;
+    blockAnswers = {};
+    secondsElapsed = 0;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      const m = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+      const s = String(secondsElapsed % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }, 1000);
+
+    document.getElementById('dashboardView').classList.add('hidden');
+    document.getElementById('quizView').classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = currentBlockQuestions[currentQIndex];
+    const mode = document.getElementById('modeSelect').value;
+
+    document.getElementById('qCounter').textContent = `Сұрақ ${currentQIndex + 1} / ${currentBlockQuestions.length} (Базадағы №${q.id})`;
+    document.getElementById('qText').textContent = q.question;
+
+    // Navigation dots
+    const nav = document.getElementById('questionNav');
+    nav.innerHTML = '';
+    let liveCorrect = 0;
+    currentBlockQuestions.forEach((item, idx) => {
+      const ans = blockAnswers[item.id];
+      if (ans && ans === item.correct) liveCorrect++;
+      const dot = document.createElement('div');
+      dot.className = 'q-dot' + (idx === currentQIndex ? ' active' : '');
+      if (ans) {
+        if (mode === 'practice') {
+          dot.classList.add(ans === item.correct ? 'correct' : 'wrong');
+        } else {
+          dot.classList.add('answered');
+        }
+      }
+      dot.textContent = idx + 1;
+      dot.onclick = () => { currentQIndex = idx; renderQuestion(); };
+      nav.appendChild(dot);
+    });
+
+    document.getElementById('quizScoreLive').textContent =
+      mode === 'practice'
+        ? `Дұрыс: ${liveCorrect} / ${currentBlockQuestions.length}`
+        : `Белгіленді: ${Object.keys(blockAnswers).length} / ${currentBlockQuestions.length}`;
+
+    // Options
+    const list = document.getElementById('optionsList');
+    list.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    const chosen = blockAnswers[q.id];
+
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      if (chosen) {
+        if (mode === 'practice') {
+          btn.disabled = true;
+          if (opt === q.correct) btn.classList.add('correct');
+          else if (opt === chosen) btn.classList.add('wrong');
+        } else {
+          if (opt === chosen) btn.classList.add('selected');
+        }
+      }
+
+      btn.innerHTML = `<span class="option-letter">${letters[i] || i + 1}</span> <span>${opt}</span>`;
+      btn.onclick = () => selectOption(q, opt);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectOption(q, opt) {
+    blockAnswers[q.id] = opt;
+    const isCorrect = opt === q.correct;
+    userProgress[q.id] = { chosen: opt, isCorrect };
+    localStorage.setItem('a2_test_progress', JSON.stringify(userProgress));
+    renderQuestion();
+  }
+
+  function nextQuestion() {
+    if (currentQIndex < currentBlockQuestions.length - 1) {
+      currentQIndex++;
+      renderQuestion();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQIndex > 0) {
+      currentQIndex--;
+      renderQuestion();
+    }
+  }
+
+  function shuffleCurrentBlock() {
+    currentBlockQuestions.forEach(q => { q.options = shuffleArray([...q.options]); });
+    renderQuestion();
+  }
+
+  function finishQuiz() {
+    clearInterval(timerInterval);
+    let score = 0;
+    currentBlockQuestions.forEach(q => {
+      if (blockAnswers[q.id] === q.correct) score++;
+    });
+    alert(`Тест аяқталды!\nНәтиже: ${score} / ${currentBlockQuestions.length} (${Math.round((score / currentBlockQuestions.length) * 100)}%)\nУақыт: ${document.getElementById('timerDisplay').textContent}`);
+    backToDashboard();
+  }
+
+  function backToDashboard() {
+    clearInterval(timerInterval);
+    document.getElementById('quizView').classList.add('hidden');
+    document.getElementById('dashboardView').classList.remove('hidden');
+    renderDashboard();
+  }
+
+  function openImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
+  function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+
+  function parseAndSaveQuestions() {
+    const raw = document.getElementById('rawInputText').value;
+    const parsed = parseRawText(raw);
+    if (parsed.length === 0) {
+      alert('Сұрақтар табылмады! Мәтінде <question> және <variant> тегтері бар екенін тексеріңіз.');
+      return;
+    }
+    allQuestions = parsed;
+    localStorage.setItem('a2_questions_db', JSON.stringify(allQuestions));
+    userProgress = {};
+    localStorage.removeItem('a2_test_progress');
+    closeImportModal();
+    renderDashboard();
+    alert(`Сәтті жүктелді! Барлығы ${allQuestions.length} сұрақ ${Math.ceil(allQuestions.length / 50)} бөлімге бөлінді.`);
+  }
+
+  function resetAllProgress() {
+    if (confirm('Барлық нәтижелерді тазалағыңыз келе ме?')) {
+      userProgress = {};
+      localStorage.removeItem('a2_test_progress');
+      renderDashboard();
+    }
+  }
+
+  initData();
+</script>
+</body>
+</html>
